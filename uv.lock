@@ -754,6 +754,21 @@ wheels = [
 ]
 
 [[package]]
+name = "opentelemetry-instrumentation-aiokafka"
+version = "0.63b1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "opentelemetry-api" },
+    { name = "opentelemetry-instrumentation" },
+    { name = "opentelemetry-semantic-conventions" },
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/fd/97/94d37d1e070f8f5dd64b0f5ef73abcafc0b6b22ea11469326c4cdd642ee9/opentelemetry_instrumentation_aiokafka-0.63b1.tar.gz", hash = "sha256:3c60f0f22a50780f84b6b61660e5e107f54f92c8ac2384f704f67bc00ff08c46", size = 14312, upload-time = "2026-05-21T16:36:17.023Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a7/e4/74b822a937e03ed4c4d6da6f9b041570d4ab0620bbd273b36a5460d06e5b/opentelemetry_instrumentation_aiokafka-0.63b1-py3-none-any.whl", hash = "sha256:730baf099753e591ab77cf2051b4b2043ecfbb69bb30e1da6a42e9f34dfa9752", size = 12727, upload-time = "2026-05-21T16:35:01.799Z" },
+]
+
+[[package]]
 name = "opentelemetry-instrumentation-asgi"
 version = "0.63b1"
 source = { registry = "https://pypi.org/simple" }
@@ -945,6 +960,8 @@ dependencies = [
     { name = "opentelemetry-api" },
     { name = "opentelemetry-exporter-otlp-proto-grpc" },
     { name = "opentelemetry-instrumentation" },
+    { name = "opentelemetry-instrumentation-aiokafka" },
+    { name = "opentelemetry-instrumentation-asgi" },
     { name = "opentelemetry-instrumentation-fastapi" },
     { name = "opentelemetry-instrumentation-httpx" },
     { name = "opentelemetry-instrumentation-logging" },
@@ -985,6 +1002,8 @@ requires-dist = [
     { name = "opentelemetry-api", specifier = ">=1.42.1" },
     { name = "opentelemetry-exporter-otlp-proto-grpc", specifier = ">=1.42.1" },
     { name = "opentelemetry-instrumentation", specifier = ">=0.63b1" },
+    { name = "opentelemetry-instrumentation-aiokafka", specifier = ">=0.63b1" },
+    { name = "opentelemetry-instrumentation-asgi", specifier = ">=0.63b1" },
     { name = "opentelemetry-instrumentation-fastapi", specifier = ">=0.63b1" },
     { name = "opentelemetry-instrumentation-httpx", specifier = ">=0.63b1" },
     { name = "opentelemetry-instrumentation-logging", specifier = ">=0.63b1" },

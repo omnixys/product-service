@@ -2,9 +2,7 @@ from __future__ import annotations
 
 from uuid import uuid4
 
-from starlette.middleware.base import BaseHTTPMiddleware
-from starlette.requests import Request
-from starlette.responses import Response
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from src.config.settings import Settings
 from src.infrastructure.auth.keycloak import get_authenticator
@@ -15,28 +13,36 @@ from src.shared.context.request_context import (
     set_request_context,
 )
 
-
 logger = get_logger(__name__)
 
 
-class AuthenticationMiddleware(BaseHTTPMiddleware):
+class AuthenticationMiddleware:
     def __init__(
         self,
-        app,
+        app: ASGIApp,
         settings: Settings,
     ) -> None:
-        super().__init__(app)
-
+        self._app = app
         self._settings = settings
 
-    async def dispatch(
+    async def __call__(
         self,
-        request: Request,
-        call_next,
-    ) -> Response:
-        correlation_id = (
-            request.headers.get("x-correlation-id")
-            or str(uuid4())
+        scope: Scope,
+        receive: Receive,
+        send: Send,
+    ) -> None:
+        if scope["type"] != "http":
+            await self._app(scope, receive, send)
+            return
+
+        headers = {
+            key.decode().lower(): value.decode()
+            for key, value in scope["headers"]
+        }
+
+        correlation_id = headers.get(
+            "x-correlation-id",
+            str(uuid4()),
         )
 
         context = RequestContext(
@@ -44,17 +50,15 @@ class AuthenticationMiddleware(BaseHTTPMiddleware):
         )
 
         try:
-            authorization = request.headers.get(
-                "authorization"
-            )
-
-            organization_id = request.cookies.get(
-                self._settings.organization_cookie_name,
+            authorization = headers.get(
+                "authorization",
             )
 
             if (
                 authorization
-                and authorization.startswith("Bearer ")
+                and authorization.startswith(
+                    "Bearer "
+                )
             ):
                 token = authorization.removeprefix(
                     "Bearer "
@@ -68,19 +72,37 @@ class AuthenticationMiddleware(BaseHTTPMiddleware):
                 context.user_id = claims.sub
                 context.roles = claims.get_roles()
 
-            context.organization_id = (
-                organization_id
+            set_request_context(
+                context,
             )
 
-            set_request_context(context)
+            async def send_wrapper(
+                message: Message,
+            ) -> None:
+                if (
+                    message["type"]
+                    == "http.response.start"
+                ):
+                    headers_list = list(
+                        message["headers"]
+                    )
 
-            response = await call_next(request)
+                    headers_list.append(
+                        (
+                            b"x-correlation-id",
+                            correlation_id.encode(),
+                        )
+                    )
 
-            response.headers[
-                "x-correlation-id"
-            ] = correlation_id
+                    message["headers"] = headers_list
 
-            return response
+                await send(message)
+
+            await self._app(
+                scope,
+                receive,
+                send_wrapper,
+            )
 
         finally:
             clear_request_context()

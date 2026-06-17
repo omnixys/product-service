@@ -44,6 +44,8 @@ dependencies = [
     "python-multipart>=0.0.20",
     "dishka>=1.10.1",
     "pyjwt[crypto]>=2.13.0",
+    "opentelemetry-instrumentation-asgi>=0.63b1",
+    "opentelemetry-instrumentation-aiokafka>=0.63b1",
 ]
 
 [dependency-groups]
