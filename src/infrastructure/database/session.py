@@ -11,7 +11,6 @@ from sqlalchemy.ext.asyncio import (
 
 from src.config.settings import Settings
 
-
 _engine: AsyncEngine | None = None
 _session_factory: async_sessionmaker[AsyncSession] | None = None
 

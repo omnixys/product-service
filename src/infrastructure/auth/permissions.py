@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from uuid import UUID
+
 from src.shared.context.request_context import get_request_context
 from src.shared.exceptions.auth import (
     AuthenticationError,
@@ -44,7 +46,7 @@ def require_any_role(
         )
 
 
-def require_organization() -> str:
+def require_organization() -> UUID:
     context = get_request_context()
 
     if context.organization_id is None:
@@ -56,7 +58,7 @@ def require_organization() -> str:
 
 
 def require_organization_access(
-    organization_id: str,
+    organization_id: UUID,
 ) -> None:
     context = get_request_context()
 

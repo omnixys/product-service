@@ -2,12 +2,13 @@ from __future__ import annotations
 
 from contextvars import ContextVar
 from dataclasses import dataclass, field
+from uuid import UUID
 
 
 @dataclass(slots=True)
 class RequestContext:
     user_id: str | None = None
-    organization_id: str | None = None
+    organization_id: UUID | None = None
 
     roles: set[str] = field(default_factory=set)
 
@@ -16,15 +17,21 @@ class RequestContext:
     span_id: str | None = None
 
 
-_request_context: ContextVar[RequestContext] = ContextVar(
+_request_context: ContextVar[RequestContext | None] = ContextVar(
     "request_context",
-    default=RequestContext(),
+    default=None,
 )
 
 
 def get_request_context() -> RequestContext:
-    return _request_context.get()
+    ctx = _request_context.get()
 
+    if ctx is None:
+        raise RuntimeError(
+            "Request context not initialized.",
+        )
+
+    return ctx
 
 def set_request_context(context: RequestContext) -> None:
     _request_context.set(context)

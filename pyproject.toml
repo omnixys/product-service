@@ -46,7 +46,15 @@ dependencies = [
     "pyjwt[crypto]>=2.13.0",
     "opentelemetry-instrumentation-asgi>=0.63b1",
     "opentelemetry-instrumentation-aiokafka>=0.63b1",
+    "psycopg[binary]>=3.3.4",
 ]
+
+[project.scripts]
+inventory = "inventory:main"
+# migration = "alembic revision --autogenerate -m "create product tables""
+upgrade = "alembic upgrade head"
+check = "ruff check"
+mypy = "mypy"
 
 [dependency-groups]
 dev = [

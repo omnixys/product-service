@@ -2,34 +2,28 @@ from __future__ import annotations
 
 import logging
 import sys
+from collections.abc import Mapping, MutableMapping
+from typing import Any, cast
 
 import structlog
 
 from src.config.settings import Settings
-from src.shared.context.request_context import (
-    get_request_context,
-)
+from src.shared.context.request_context import get_request_context
 
 
 def add_request_context(
-    logger: logging.Logger,
+    logger: Any,
     method_name: str,
-    event_dict: dict[str, object],
-) -> dict[str, object]:
+    event_dict: MutableMapping[str, Any],
+) -> Mapping[str, Any]:
     del logger
     del method_name
 
     context = get_request_context()
 
     event_dict["user_id"] = context.user_id
-    event_dict["organization_id"] = (
-        context.organization_id
-    )
-
-    event_dict["correlation_id"] = (
-        context.correlation_id
-    )
-
+    event_dict["organization_id"] = context.organization_id
+    event_dict["correlation_id"] = context.correlation_id
     event_dict["trace_id"] = context.trace_id
     event_dict["span_id"] = context.span_id
 
@@ -44,9 +38,7 @@ def configure_logging(
         utc=True,
     )
 
-    processors: list[
-        structlog.types.Processor
-    ] = [
+    processors: list[structlog.types.Processor] = [
         structlog.contextvars.merge_contextvars,
         structlog.stdlib.add_logger_name,
         structlog.stdlib.add_log_level,
@@ -74,4 +66,7 @@ def configure_logging(
 def get_logger(
     name: str,
 ) -> structlog.stdlib.BoundLogger:
-    return structlog.get_logger(name)
+    return cast(
+        structlog.stdlib.BoundLogger,
+        structlog.get_logger(name),
+    )

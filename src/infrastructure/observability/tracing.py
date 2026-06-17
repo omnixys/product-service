@@ -12,7 +12,10 @@ from opentelemetry.instrumentation.sqlalchemy import (
 )
 from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import TracerProvider
-from opentelemetry.sdk.trace.export import BatchSpanProcessor
+from opentelemetry.sdk.trace.export import (
+    BatchSpanProcessor,
+)
+from sqlalchemy.ext.asyncio import AsyncEngine
 
 from src.config.settings import Settings
 
@@ -23,9 +26,7 @@ def configure_tracing(
     resource = Resource.create(
         {
             "service.name": settings.service_name,
-            "deployment.environment": (
-                settings.environment.value
-            ),
+            "deployment.environment": settings.environment.value,
         },
     )
 
@@ -54,7 +55,7 @@ def configure_tracing(
 
 
 def instrument_sqlalchemy(
-    engine,
+    engine: AsyncEngine,
 ) -> None:
     SQLAlchemyInstrumentor().instrument(
         engine=engine.sync_engine,

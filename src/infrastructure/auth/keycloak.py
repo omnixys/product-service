@@ -1,18 +1,10 @@
 from __future__ import annotations
 
-from typing import Any
-
-import httpx
 import jwt
-from fastapi import Cookie, Depends, HTTPException, status
 from jwt import PyJWKClient
 
-from src.config.settings import Settings, get_settings
+from src.config.settings import Settings
 from src.infrastructure.auth.jwt import JwtClaims
-from src.shared.context.request_context import (
-    RequestContext,
-    set_request_context,
-)
 from src.shared.exceptions import TokenValidationError
 
 
