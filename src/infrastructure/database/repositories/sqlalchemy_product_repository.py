@@ -30,7 +30,22 @@ class SqlAlchemyProductRepository(ProductRepository):
         await self._session.flush()
         await self._session.refresh(model)
 
-        return ProductMapper.to_domain(model)
+        statement = (
+            self._base_query()
+            .where(
+                ProductModel.id == model.id,
+            )
+        )
+        
+        result = await self._session.execute(
+            statement,
+        )
+        
+        created_model = result.scalar_one()
+        
+        return ProductMapper.to_domain(
+            created_model,
+        )
 
     async def update(self, product: Product) -> Product:
         model = await self._get_model(

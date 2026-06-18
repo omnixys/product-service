@@ -1,4 +1,5 @@
 from __future__ import annotations
+import uuid
 
 from src.domain.entities.product import Product
 from src.domain.events.product_created_event import (
@@ -11,16 +12,17 @@ from src.domain.events.product_updated_event import (
     ProductUpdatedEvent,
 )
 
+organization_id = str(uuid.uuid4())
 
 def test_create_product() -> None:
     product = Product.create(
-        organization_id="omnixys",
+        organization_id=organization_id,
         sku="SKU-001",
         name="MacBook Pro",
         slug="macbook-pro",
     )
 
-    assert product.organization_id == "omnixys"
+    assert product.organization_id == organization_id
 
     assert product.sku == "SKU-001"
 
@@ -37,7 +39,7 @@ def test_create_product() -> None:
 
 def test_create_product_creates_event() -> None:
     product = Product.create(
-        organization_id="omnixys",
+        organization_id=organization_id,
         sku="SKU-001",
         name="MacBook Pro",
         slug="macbook-pro",
@@ -55,7 +57,7 @@ def test_create_product_creates_event() -> None:
 
 def test_pull_events_clears_event_list() -> None:
     product = Product.create(
-        organization_id="omnixys",
+        organization_id=organization_id,
         sku="SKU-001",
         name="MacBook Pro",
         slug="macbook-pro",
@@ -70,7 +72,7 @@ def test_pull_events_clears_event_list() -> None:
 
 def test_update_product() -> None:
     product = Product.create(
-        organization_id="omnixys",
+        organization_id=organization_id,
         sku="SKU-001",
         name="MacBook Pro",
         slug="macbook-pro",
@@ -99,7 +101,7 @@ def test_update_product() -> None:
 
 def test_mark_deleted_creates_event() -> None:
     product = Product.create(
-        organization_id="omnixys",
+        organization_id=organization_id,
         sku="SKU-001",
         name="MacBook Pro",
         slug="macbook-pro",

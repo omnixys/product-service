@@ -47,6 +47,7 @@ dependencies = [
     "opentelemetry-instrumentation-asgi>=0.63b1",
     "opentelemetry-instrumentation-aiokafka>=0.63b1",
     "psycopg[binary]>=3.3.4",
+    "greenlet>=3.5.1",
 ]
 
 [project.scripts]

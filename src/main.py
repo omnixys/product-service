@@ -7,7 +7,9 @@ from fastapi import FastAPI
 from opentelemetry.instrumentation.fastapi import (
     FastAPIInstrumentor,
 )
+from strawberry.fastapi import GraphQLRouter
 
+from src.api.graphql.schema import schema
 from src.api.rest.health import router as health_router
 from src.api.rest.metrics import router as metrics_router
 from src.config.settings import get_settings
@@ -34,6 +36,10 @@ from src.infrastructure.observability.tracing import (
 )
 
 logger = get_logger(__name__)
+
+graphql_router = GraphQLRouter(
+    schema=schema,
+)
 
 
 @asynccontextmanager
@@ -65,6 +71,10 @@ async def lifespan(
     app.state.settings = settings
     app.state.valkey = valkey
 
+    FastAPIInstrumentor.instrument_app(
+        app,
+    )
+
     logger.info(
         "application_started",
     )
@@ -75,6 +85,10 @@ async def lifespan(
         "application_shutdown",
     )
 
+    FastAPIInstrumentor.uninstrument_app(
+        app,
+    )
+
     await valkey.close()
 
     await shutdown_database()
@@ -82,6 +96,7 @@ async def lifespan(
 
 app = FastAPI(
     title="Product Service",
+    version="0.1.0",
     lifespan=lifespan,
 )
 
@@ -102,6 +117,8 @@ app.include_router(
     metrics_router,
 )
 
-FastAPIInstrumentor.instrument_app(
-    app,
+app.include_router(
+    graphql_router,
+    prefix="/graphql",
 )
+
