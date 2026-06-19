@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from uuid import UUID
+
 from src.api.graphql.inputs.create_product_input import (
     CreateProductInput,
 )
@@ -31,7 +33,7 @@ from src.domain.repositories.page import Page
 class GraphQlProductMapper:
     @staticmethod
     def to_create_product_dto(
-        organization_id: str,
+        organization_id: UUID,
         input_data: CreateProductInput,
     ) -> CreateProductDto:
         return CreateProductDto(
@@ -53,7 +55,7 @@ class GraphQlProductMapper:
 
     @staticmethod
     def to_update_product_dto(
-        organization_id: str,
+        organization_id: UUID,
         input_data: UpdateProductInput,
     ) -> UpdateProductDto:
         return UpdateProductDto(

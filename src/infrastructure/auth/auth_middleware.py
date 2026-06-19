@@ -4,7 +4,6 @@ from uuid import uuid4
 
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from src.config.settings import Settings
 from src.infrastructure.auth.keycloak import get_authenticator
 from src.infrastructure.logging.config import get_logger
 from src.shared.context.request_context import (
@@ -20,10 +19,8 @@ class AuthenticationMiddleware:
     def __init__(
         self,
         app: ASGIApp,
-        settings: Settings,
     ) -> None:
         self._app = app
-        self._settings = settings
 
     async def __call__(
         self,

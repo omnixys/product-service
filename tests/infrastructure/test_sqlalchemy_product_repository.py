@@ -1,5 +1,7 @@
 from __future__ import annotations
+
 import uuid
+from uuid import uuid4
 
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -8,7 +10,6 @@ from src.domain.entities.product import Product
 from src.infrastructure.database.repositories.sqlalchemy_product_repository import (
     SqlAlchemyProductRepository,
 )
-from uuid import uuid4
 
 tenant_a = str(uuid4())
 tenant_b = str(uuid4())

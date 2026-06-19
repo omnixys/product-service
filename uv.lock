@@ -387,6 +387,19 @@ wheels = [
 ]
 
 [[package]]
+name = "dishka-strawberry"
+version = "0.2.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "dishka" },
+    { name = "strawberry-graphql" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/d8/dc/7bd4a527a597767566a6875a2f6d9987aee5b5d6935e8a432ab92f9f7dac/dishka_strawberry-0.2.1.tar.gz", hash = "sha256:df3e2b265899ea78309e0eee0bf69aa67cece6eb08349e0a0e0722389df925a6", size = 64866, upload-time = "2026-02-23T12:39:56.149Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/6b/15/b98f3192005b0d91bba71e1196889c616a6f851ce0bc2621f22d1e3e8e6e/dishka_strawberry-0.2.1-py3-none-any.whl", hash = "sha256:5b01d957c2f47476ba0ec3b6e0d4cb16cffa859e35df1c7e58eb9e267428b25b", size = 7759, upload-time = "2026-02-23T12:39:57.27Z" },
+]
+
+[[package]]
 name = "distlib"
 version = "0.4.3"
 source = { registry = "https://pypi.org/simple" }
@@ -1018,6 +1031,7 @@ dependencies = [
     { name = "alembic" },
     { name = "asyncpg" },
     { name = "dishka" },
+    { name = "dishka-strawberry" },
     { name = "fastapi" },
     { name = "greenlet" },
     { name = "httpx" },
@@ -1063,6 +1077,7 @@ requires-dist = [
     { name = "alembic", specifier = ">=1.18.4" },
     { name = "asyncpg", specifier = ">=0.31.0" },
     { name = "dishka", specifier = ">=1.10.1" },
+    { name = "dishka-strawberry", specifier = ">=0.2.1" },
     { name = "fastapi", specifier = ">=0.137.1" },
     { name = "greenlet", specifier = ">=3.5.1" },
     { name = "httpx", specifier = ">=0.28.1" },

@@ -19,7 +19,10 @@ def add_request_context(
     del logger
     del method_name
 
-    context = get_request_context()
+    try:
+        context = get_request_context()
+    except RuntimeError:
+        return event_dict
 
     event_dict["user_id"] = context.user_id
     event_dict["organization_id"] = context.organization_id

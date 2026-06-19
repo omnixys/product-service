@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from enum import StrEnum
-from functools import lru_cache
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -157,6 +156,9 @@ class Settings(BaseSettings):
         return self.environment is Environment.PRODUCTION
 
 
-@lru_cache
-def get_settings() -> Settings:
+def load_settings() -> Settings:
     return Settings()  # type: ignore[call-arg]
+
+
+def get_settings() -> Settings:
+    return load_settings()

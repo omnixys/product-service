@@ -14,7 +14,7 @@ from src.api.graphql.payloads.product_attribute_payload import (
 class ProductPayload:
     id: UUID
 
-    organization_id: str
+    organization_id: UUID
 
     sku: str
 

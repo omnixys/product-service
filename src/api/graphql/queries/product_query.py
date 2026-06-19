@@ -3,6 +3,7 @@ from __future__ import annotations
 from uuid import UUID
 
 import strawberry
+from dishka_strawberry.fastapi import FromDishka, inject
 
 from src.api.graphql.mapper.graphql_product_mapper import (
     GraphQlProductMapper,
@@ -16,23 +17,22 @@ from src.api.graphql.payloads.product_payload import (
 from src.application.services.product_read_service import (
     ProductReadService,
 )
-from src.infrastructure.auth.graphql_context import (
-    GraphQlContext,
+from src.infrastructure.auth.permissions import (
+    require_organization,
 )
 
 
 @strawberry.type
 class ProductQuery:
     @strawberry.field
+    @inject
     async def product(
         self,
-        info: strawberry.Info[GraphQlContext],
         product_id: UUID,
+        service: FromDishka[ProductReadService],
     ) -> ProductPayload:
-        service: ProductReadService = info.context.product_read_service
-
         product = await service.get_product(
-            organization_id=info.context.organization_id,
+            organization_id=require_organization(),
             product_id=product_id,
         )
 
@@ -41,15 +41,14 @@ class ProductQuery:
         )
 
     @strawberry.field
+    @inject
     async def product_by_sku(
         self,
-        info: strawberry.Info[GraphQlContext],
         sku: str,
+        service: FromDishka[ProductReadService],
     ) -> ProductPayload:
-        service: ProductReadService = info.context.product_read_service
-
         product = await service.get_product_by_sku(
-            organization_id=info.context.organization_id,
+            organization_id=require_organization(),
             sku=sku,
         )
 
@@ -58,16 +57,15 @@ class ProductQuery:
         )
 
     @strawberry.field
+    @inject
     async def products(
         self,
-        info: strawberry.Info[GraphQlContext],
+        service: FromDishka[ProductReadService],
         page: int = 1,
         size: int = 20,
     ) -> PagedProductPayload:
-        service: ProductReadService = info.context.product_read_service
-
         products = await service.get_products(
-            organization_id=info.context.organization_id,
+            organization_id=require_organization(),
             page=page,
             size=size,
         )
@@ -77,17 +75,16 @@ class ProductQuery:
         )
 
     @strawberry.field
+    @inject
     async def products_by_brand(
         self,
-        info: strawberry.Info[GraphQlContext],
         brand: str,
+        service: FromDishka[ProductReadService],
         page: int = 1,
         size: int = 20,
     ) -> PagedProductPayload:
-        service: ProductReadService = info.context.product_read_service
-
         products = await service.get_products_by_brand(
-            organization_id=info.context.organization_id,
+            organization_id=require_organization(),
             brand=brand,
             page=page,
             size=size,
@@ -98,17 +95,16 @@ class ProductQuery:
         )
 
     @strawberry.field
+    @inject
     async def products_by_category(
         self,
-        info: strawberry.Info[GraphQlContext],
         category: str,
+        service: FromDishka[ProductReadService],
         page: int = 1,
         size: int = 20,
     ) -> PagedProductPayload:
-        service: ProductReadService = info.context.product_read_service
-
         products = await service.get_products_by_category(
-            organization_id=info.context.organization_id,
+            organization_id=require_organization(),
             category=category,
             page=page,
             size=size,

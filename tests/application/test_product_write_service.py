@@ -15,11 +15,11 @@ from src.application.services.product_write_service import (
     ProductWriteService,
 )
 from src.domain.entities.product import Product
-from src.domain.exceptions.duplicate_slug_error import (
-    DuplicateSlugError,
-)
 from src.domain.exceptions.duplicate_sku_error import (
     DuplicateSkuError,
+)
+from src.domain.exceptions.duplicate_slug_error import (
+    DuplicateSlugError,
 )
 from src.domain.exceptions.product_not_found_error import (
     ProductNotFoundError,

@@ -12,7 +12,7 @@ class ProductAttributePayload:
 
     product_id: UUID
 
-    organization_id: str
+    organization_id: UUID
 
     name: str
 
