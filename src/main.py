@@ -13,11 +13,14 @@ from src.api.rest.health import router as health_router
 from src.api.rest.metrics import router as metrics_router
 from src.config.settings import Settings
 from src.container import container
-from src.infrastructure.auth.auth_middleware import (
+from src.infrastructure.auth.jwt_validator import (
+    JwtValidator,
+)
+from src.infrastructure.auth.middleware import (
     AuthenticationMiddleware,
 )
-from src.infrastructure.auth.keycloak import (
-    initialize_keycloak,
+from src.infrastructure.auth.tenant_resolver import (
+    TenantResolver,
 )
 from src.infrastructure.cache.valkey import ValkeyClient
 from src.infrastructure.logging.config import (
@@ -65,7 +68,7 @@ async def lifespan(
         engine,
     )
 
-    initialize_keycloak(
+    jwt_validator = JwtValidator(
         settings,
     )
 
@@ -75,6 +78,8 @@ async def lifespan(
 
     app.state.settings = settings
     app.state.valkey = valkey
+    app.state.jwt_validator = jwt_validator
+    app.state.tenant_resolver = TenantResolver()
 
     logger.info(
         "application_started",
@@ -91,6 +96,8 @@ async def lifespan(
     )
 
     shutdown_tracing()
+
+    await jwt_validator.close()
 
     await valkey.close()
 

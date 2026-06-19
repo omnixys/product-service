@@ -11,6 +11,7 @@ class RequestContext:
     organization_id: UUID | None = None
 
     roles: set[str] = field(default_factory=set)
+    scope: set[str] = field(default_factory=set)
 
     correlation_id: str | None = None
     trace_id: str | None = None

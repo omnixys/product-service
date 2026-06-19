@@ -47,14 +47,9 @@ def require_any_role(
 
 
 def require_organization() -> UUID:
-    context = get_request_context()
+    from src.infrastructure.auth.dependencies import current_organization_id
 
-    if context.organization_id is None:
-        raise AuthorizationError(
-            "Organization context is missing."
-        )
-
-    return context.organization_id
+    return current_organization_id()
 
 
 def require_organization_access(
