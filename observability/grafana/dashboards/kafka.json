@@ -1,0 +1,33 @@
+{
+  "title": "Product Kafka",
+  "uid": "product-kafka",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "Producer Publishes",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+      "targets": [
+        {"expr": "sum by (topic, event_type) (rate(kafka_publish_total[5m]))", "legendFormat": "{{topic}} {{event_type}}"}
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Producer Failures",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+      "targets": [
+        {"expr": "sum by (topic, event_type) (rate(kafka_publish_failures_total[5m]))", "legendFormat": "{{topic}} {{event_type}}"}
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Kafka Consumer Lag",
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 8},
+      "targets": [
+        {"expr": "sum by (topic, consumergroup) (kafka_consumergroup_lag)", "legendFormat": "{{topic}} {{consumergroup}}"}
+      ]
+    }
+  ]
+}

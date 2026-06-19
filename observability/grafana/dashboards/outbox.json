@@ -1,0 +1,41 @@
+{
+  "title": "Product Outbox",
+  "uid": "product-outbox",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "Messages Created",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+      "targets": [
+        {"expr": "sum by (aggregate_type, event_type) (rate(outbox_messages_created_total[5m]))", "legendFormat": "{{aggregate_type}} {{event_type}}"}
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Messages Processed",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+      "targets": [
+        {"expr": "sum by (event_type) (rate(outbox_messages_processed_total[5m]))", "legendFormat": "{{event_type}}"}
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Processing Failures",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+      "targets": [
+        {"expr": "sum by (event_type) (rate(outbox_messages_failed_total[5m]))", "legendFormat": "{{event_type}}"}
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Processing Duration p95",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+      "targets": [
+        {"expr": "histogram_quantile(0.95, sum by (le, event_type) (rate(outbox_processing_duration_seconds_bucket[5m])))", "legendFormat": "{{event_type}}"}
+      ]
+    }
+  ]
+}

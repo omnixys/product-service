@@ -1,14 +1,15 @@
 from __future__ import annotations
 
 import time
-from uuid import uuid4
 
+from opentelemetry import trace
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from src.infrastructure.observability.metrics import (
     HTTP_REQUEST_DURATION_SECONDS,
     HTTP_REQUESTS_TOTAL,
 )
+from src.shared.context.request_context import get_request_context
 
 
 class ObservabilityMiddleware:
@@ -33,8 +34,6 @@ class ObservabilityMiddleware:
 
         start_time = time.perf_counter()
 
-        correlation_id = str(uuid4())
-
         status_code = 500
 
         async def send_wrapper(
@@ -45,20 +44,28 @@ class ObservabilityMiddleware:
             if message["type"] == "http.response.start":
                 status_code = message["status"]
 
-                headers = list(message["headers"])
-
-                headers.append(
-                    (
-                        b"x-correlation-id",
-                        correlation_id.encode(),
-                    )
-                )
-
-                message["headers"] = headers
-
             await send(message)
 
         try:
+            span = trace.get_current_span()
+            span_context = span.get_span_context()
+
+            if span_context.is_valid:
+                try:
+                    request_context = get_request_context()
+                except RuntimeError:
+                    request_context = None
+
+                if request_context is not None:
+                    request_context.trace_id = format(
+                        span_context.trace_id,
+                        "032x",
+                    )
+                    request_context.span_id = format(
+                        span_context.span_id,
+                        "016x",
+                    )
+
             await self._app(
                 scope,
                 receive,

@@ -33,6 +33,9 @@ GRAPHQL_OPERATIONS_TOTAL = Counter(
 DATABASE_QUERY_DURATION_SECONDS = Histogram(
     name="database_query_duration_seconds",
     documentation="Database query duration.",
+    labelnames=(
+        "operation",
+    ),
 )
 
 CACHE_HITS_TOTAL = Counter(
@@ -50,6 +53,7 @@ KAFKA_PUBLISH_TOTAL = Counter(
     documentation="Published Kafka events.",
     labelnames=(
         "topic",
+        "event_type",
     ),
 )
 
@@ -58,6 +62,40 @@ KAFKA_PUBLISH_FAILURES_TOTAL = Counter(
     documentation="Failed Kafka publishes.",
     labelnames=(
         "topic",
+        "event_type",
+    ),
+)
+
+OUTBOX_MESSAGES_CREATED_TOTAL = Counter(
+    name="outbox_messages_created_total",
+    documentation="Total outbox messages created.",
+    labelnames=(
+        "aggregate_type",
+        "event_type",
+    ),
+)
+
+OUTBOX_MESSAGES_PROCESSED_TOTAL = Counter(
+    name="outbox_messages_processed_total",
+    documentation="Total outbox messages processed successfully.",
+    labelnames=(
+        "event_type",
+    ),
+)
+
+OUTBOX_MESSAGES_FAILED_TOTAL = Counter(
+    name="outbox_messages_failed_total",
+    documentation="Total outbox processing failures.",
+    labelnames=(
+        "event_type",
+    ),
+)
+
+OUTBOX_PROCESSING_DURATION_SECONDS = Histogram(
+    name="outbox_processing_duration_seconds",
+    documentation="Outbox message processing duration in seconds.",
+    labelnames=(
+        "event_type",
     ),
 )
 
