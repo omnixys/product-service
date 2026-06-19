@@ -26,14 +26,19 @@ from src.domain.repositories.product_repository import (
 from src.infrastructure.logging.config import (
     get_logger,
 )
+from src.infrastructure.outbox.repositories.outbox_repository import (
+    OutboxRepository,
+)
 
 
 class ProductWriteService:
     def __init__(
         self,
         repository: ProductRepository,
+        outbox_repository: OutboxRepository,
     ) -> None:
         self._repository = repository
+        self._outbox_repository = outbox_repository
 
         self._logger: BoundLogger = (
             get_logger(
@@ -87,6 +92,12 @@ class ProductWriteService:
             product,
         )
 
+        await self._outbox_repository.add_events(
+            events=product.pull_events(),
+            aggregate_type="Product",
+            aggregate_id=created.id,
+        )
+
         self._logger.info(
             "product_created",
             product_id=str(
@@ -128,6 +139,12 @@ class ProductWriteService:
             product,
         )
 
+        await self._outbox_repository.add_events(
+            events=product.pull_events(),
+            aggregate_type="Product",
+            aggregate_id=updated.id,
+        )
+
         self._logger.info(
             "product_updated",
             product_id=str(
@@ -157,6 +174,12 @@ class ProductWriteService:
         await self._repository.delete(
             organization_id,
             product_id,
+        )
+
+        await self._outbox_repository.add_events(
+            events=product.pull_events(),
+            aggregate_type="Product",
+            aggregate_id=product_id,
         )
 
         self._logger.info(

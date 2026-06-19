@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import Protocol, cast
 
 from aiokafka import AIOKafkaProducer  # type: ignore[import-untyped]
@@ -79,6 +79,25 @@ class AioKafkaEventProducer(EventProducer):
         self,
         event: DomainEvent,
     ) -> None:
+        message = self._mapper.to_message(
+            event,
+        )
+
+        await self.publish_raw(
+            topic=message.topic,
+            event_type=message.event_type,
+            key=message.key,
+            payload=message.to_dict(),
+        )
+
+    async def publish_raw(
+        self,
+        *,
+        topic: str,
+        event_type: str,
+        key: str,
+        payload: Mapping[str, object],
+    ) -> None:
         if self._producer is None:
             await self.start()
 
@@ -87,48 +106,39 @@ class AioKafkaEventProducer(EventProducer):
                 "Kafka producer has not been started.",
             )
 
-        message = self._mapper.to_message(
-            event,
-        )
         value = self._serializer.serialize(
-            message.to_dict(),
+            payload,
         )
-        key = message.key.encode(
+        encoded_key = key.encode(
             "utf-8",
         )
 
         try:
             await self._producer.send_and_wait(
-                topic=message.topic,
+                topic=topic,
                 value=value,
-                key=key,
+                key=encoded_key,
             )
         except Exception:
             KAFKA_PUBLISH_FAILURES_TOTAL.labels(
-                topic=message.topic,
-                event_type=message.event_type,
+                topic=topic,
+                event_type=event_type,
             ).inc()
             self._logger.exception(
                 "kafka_event_publish_failed",
-                event_type=message.event_type,
-                topic=message.topic,
-                event_id=str(
-                    message.event_id,
-                ),
+                event_type=event_type,
+                topic=topic,
             )
             raise
 
         KAFKA_PUBLISH_TOTAL.labels(
-            topic=message.topic,
-            event_type=message.event_type,
+            topic=topic,
+            event_type=event_type,
         ).inc()
         self._logger.info(
             "kafka_event_published",
-            event_type=message.event_type,
-            topic=message.topic,
-            event_id=str(
-                message.event_id,
-            ),
+            event_type=event_type,
+            topic=topic,
         )
 
     def _create_producer(self) -> KafkaProducerClient:

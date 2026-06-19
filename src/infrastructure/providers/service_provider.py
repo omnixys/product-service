@@ -11,6 +11,9 @@ from src.application.services.product_write_service import (
 from src.domain.repositories.product_repository import (
     ProductRepository,
 )
+from src.infrastructure.outbox.repositories.outbox_repository import (
+    OutboxRepository,
+)
 
 
 class ServiceProvider(
@@ -31,7 +34,9 @@ class ServiceProvider(
     def product_write_service(
         self,
         repository: ProductRepository,
+        outbox_repository: OutboxRepository,
     ) -> ProductWriteService:
         return ProductWriteService(
             repository,
+            outbox_repository,
         )
