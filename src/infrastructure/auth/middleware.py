@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from typing import Any, cast
 from uuid import uuid4
 
@@ -53,6 +54,18 @@ class AuthenticationMiddleware:
         context = RequestContext(
             correlation_id=correlation_id,
         )
+        protected = self._is_protected(
+            scope,
+        )
+        body: bytes | None = None
+
+        if protected:
+            body = await self._read_body(
+                receive,
+            )
+            receive = self._receive_from_body(
+                body,
+            )
 
         try:
             token = self._bearer_token(
@@ -60,6 +73,11 @@ class AuthenticationMiddleware:
                     "authorization",
                 )
             )
+
+            if protected and token is None:
+                raise AuthenticationError(
+                    "Authentication required.",
+                )
 
             if token is not None:
                 app = cast(
@@ -86,6 +104,15 @@ class AuthenticationMiddleware:
                 )
                 context.roles = claims.get_roles()
                 context.scope = claims.get_scope()
+
+            required_scope = self._required_scope(
+                scope=scope,
+                body=body,
+            )
+            if required_scope is not None and required_scope not in context.scope:
+                raise AuthorizationError(
+                    f"Required scope '{required_scope}' is missing.",
+                )
 
             set_request_context(
                 context,
@@ -115,7 +142,7 @@ class AuthenticationMiddleware:
                 receive,
                 send_wrapper,
             )
-        except (AuthenticationError, AuthorizationError) as exc:
+        except AuthenticationError as exc:
             AUTHENTICATION_FAILURES_TOTAL.inc()
             response = JSONResponse(
                 {
@@ -124,6 +151,23 @@ class AuthenticationMiddleware:
                     )
                 },
                 status_code=401,
+                headers={
+                    "x-correlation-id": correlation_id,
+                },
+            )
+            await response(
+                scope,
+                receive,
+                send,
+            )
+        except AuthorizationError as exc:
+            response = JSONResponse(
+                {
+                    "detail": str(
+                        exc,
+                    )
+                },
+                status_code=403,
                 headers={
                     "x-correlation-id": correlation_id,
                 },
@@ -160,3 +204,109 @@ class AuthenticationMiddleware:
             )
 
         return token
+
+    def _is_protected(
+        self,
+        scope: Scope,
+    ) -> bool:
+        return scope.get(
+            "path",
+        ) == "/graphql"
+
+    async def _read_body(
+        self,
+        receive: Receive,
+    ) -> bytes:
+        chunks: list[bytes] = []
+
+        while True:
+            message = await receive()
+            if message["type"] != "http.request":
+                break
+
+            body = message.get(
+                "body",
+                b"",
+            )
+            if isinstance(
+                body,
+                bytes,
+            ):
+                chunks.append(
+                    body,
+                )
+
+            if not message.get(
+                "more_body",
+                False,
+            ):
+                break
+
+        return b"".join(
+            chunks,
+        )
+
+    def _receive_from_body(
+        self,
+        body: bytes,
+    ) -> Receive:
+        sent = False
+
+        async def receive() -> Message:
+            nonlocal sent
+
+            if sent:
+                return {
+                    "type": "http.request",
+                    "body": b"",
+                    "more_body": False,
+                }
+
+            sent = True
+            return {
+                "type": "http.request",
+                "body": body,
+                "more_body": False,
+            }
+
+        return receive
+
+    def _required_scope(
+        self,
+        *,
+        scope: Scope,
+        body: bytes | None,
+    ) -> str | None:
+        if not self._is_protected(
+            scope,
+        ):
+            return None
+
+        if body is None:
+            return "product:read"
+
+        try:
+            payload = json.loads(
+                body,
+            )
+        except json.JSONDecodeError:
+            return "product:read"
+
+        if not isinstance(
+            payload,
+            dict,
+        ):
+            return "product:read"
+
+        query = payload.get(
+            "query",
+        )
+        if isinstance(
+            query,
+            str,
+        ) and query.lstrip().startswith(
+            "mutation",
+        ):
+            return "product:write"
+
+        return "product:read"
