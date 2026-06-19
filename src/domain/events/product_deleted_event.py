@@ -17,4 +17,4 @@ class ProductDeletedEvent(
     product_id: UUID
     organization_id: UUID
 
-    event_type: ClassVar[str]  = "product.deleted"
+    event_type: ClassVar[str] = "product.deleted"
