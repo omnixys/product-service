@@ -1,34 +1,21 @@
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
 from uuid import UUID
 
-from structlog.stdlib import BoundLogger
+from omnixys_outbox import OutboxRepository
+from structlog import get_logger
 
-from src.application.dto.create_product_dto import (
-    CreateProductDto,
-)
-from src.application.dto.update_product_dto import (
-    UpdateProductDto,
-)
+from src.application.dto.create_product_dto import CreateProductDto
+from src.application.dto.update_product_dto import UpdateProductDto
 from src.domain.entities.product import Product
-from src.domain.exceptions.duplicate_sku_error import (
-    DuplicateSkuError,
-)
-from src.domain.exceptions.duplicate_slug_error import (
-    DuplicateSlugError,
-)
-from src.domain.exceptions.product_not_found_error import (
-    ProductNotFoundError,
-)
-from src.domain.repositories.product_repository import (
-    ProductRepository,
-)
-from src.infrastructure.logging.config import (
-    get_logger,
-)
-from src.infrastructure.outbox.repositories.outbox_repository import (
-    OutboxRepository,
-)
+from src.domain.exceptions.duplicate_sku_error import DuplicateSkuError
+from src.domain.exceptions.duplicate_slug_error import DuplicateSlugError
+from src.domain.exceptions.product_not_found_error import ProductNotFoundError
+from src.domain.repositories.product_repository import ProductRepository
+
+if TYPE_CHECKING:
+    from src.domain.events.domain_event import DomainEvent
 
 
 class ProductWriteService:
@@ -40,11 +27,7 @@ class ProductWriteService:
         self._repository = repository
         self._outbox_repository = outbox_repository
 
-        self._logger: BoundLogger = (
-            get_logger(
-                self.__class__.__name__,
-            )
-        )
+        self._logger = get_logger(self.__class__.__name__)
 
     async def create_product(
         self,
@@ -92,34 +75,14 @@ class ProductWriteService:
             product,
         )
 
-        await self._outbox_repository.add_events(
-            events=product.pull_events(),
-            aggregate_type="Product",
-            aggregate_id=created.id,
-        )
-
-        self._logger.info(
-            "product_created",
-            product_id=str(
-                created.id,
-            ),
-        )
-
+        await self._publish_events(product.pull_events(), aggregate_type="Product")
+        self._logger.info("product_created", product_id=str(created.id))
         return created
 
-    async def update_product(
-        self,
-        dto: UpdateProductDto,
-    ) -> Product:
-        product = await self._repository.find_by_id(
-            dto.organization_id,
-            dto.product_id,
-        )
-
+    async def update_product(self, dto: UpdateProductDto) -> Product:
+        product = await self._repository.find_by_id(dto.organization_id, dto.product_id)
         if product is None:
-            raise ProductNotFoundError(
-                dto.product_id,
-            )
+            raise ProductNotFoundError(dto.product_id)
 
         product.update(
             name=dto.name,
@@ -135,56 +98,29 @@ class ProductWriteService:
             length=dto.length,
         )
 
-        updated = await self._repository.update(
-            product,
-        )
-
-        await self._outbox_repository.add_events(
-            events=product.pull_events(),
-            aggregate_type="Product",
-            aggregate_id=updated.id,
-        )
-
-        self._logger.info(
-            "product_updated",
-            product_id=str(
-                updated.id,
-            ),
-        )
-
+        updated = await self._repository.update(product)
+        await self._publish_events(product.pull_events(), aggregate_type="Product")
+        self._logger.info("product_updated", product_id=str(updated.id))
         return updated
 
-    async def delete_product(
-        self,
-        organization_id: UUID,
-        product_id: UUID,
-    ) -> None:
-        product = await self._repository.find_by_id(
-            organization_id,
-            product_id,
-        )
-
+    async def delete_product(self, organization_id: UUID, product_id: UUID) -> None:
+        product = await self._repository.find_by_id(organization_id, product_id)
         if product is None:
-            raise ProductNotFoundError(
-                product_id,
-            )
+            raise ProductNotFoundError(product_id)
 
         product.mark_deleted()
+        await self._repository.delete(organization_id, product_id)
+        await self._publish_events(product.pull_events(), aggregate_type="Product")
+        self._logger.info("product_deleted", product_id=str(product_id))
 
-        await self._repository.delete(
-            organization_id,
-            product_id,
-        )
-
-        await self._outbox_repository.add_events(
-            events=product.pull_events(),
-            aggregate_type="Product",
-            aggregate_id=product_id,
-        )
-
-        self._logger.info(
-            "product_deleted",
-            product_id=str(
-                product_id,
-            ),
-        )
+    async def _publish_events(self, events: list[DomainEvent], aggregate_type: str) -> None:
+        for event in events:
+            topic = event.event_type.split(".")[0]
+            await self._outbox_repository.add_event(
+                aggregate_type=aggregate_type,
+                aggregate_id=event.aggregate_id,
+                event_type=event.event_type,
+                topic=topic,
+                payload=event.payload(),
+                correlation_id=event.correlation_id,
+            )

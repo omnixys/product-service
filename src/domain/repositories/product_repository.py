@@ -75,4 +75,3 @@ class ProductRepository(
         organization_id: UUID,
         sku: str,
     ) -> bool: ...
-    

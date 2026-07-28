@@ -14,5 +14,5 @@ class Sku:
     def __post_init__(self) -> None:
         if not self.value.strip():
             raise ValueError(
-                "SKU must not be empty."
+                "SKU must not be empty.",
             )

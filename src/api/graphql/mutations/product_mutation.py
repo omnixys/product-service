@@ -5,6 +5,7 @@ from uuid import UUID
 import strawberry
 from dishka_strawberry.fastapi import FromDishka, inject
 
+from src.api.auth import require_organization
 from src.api.graphql.inputs.create_product_input import (
     CreateProductInput,
 )
@@ -19,9 +20,6 @@ from src.api.graphql.payloads.product_payload import (
 )
 from src.application.services.product_write_service import (
     ProductWriteService,
-)
-from src.infrastructure.auth.permissions import (
-    require_organization,
 )
 
 

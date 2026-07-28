@@ -20,5 +20,5 @@ class ProductDimensions:
             or self.length <= 0
         ):
             raise ValueError(
-                "Dimensions must be positive."
+                "Dimensions must be positive.",
             )

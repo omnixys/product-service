@@ -36,13 +36,13 @@ class SqlAlchemyProductRepository(ProductRepository):
                 ProductModel.id == model.id,
             )
         )
-        
+
         result = await self._session.execute(
             statement,
         )
-        
+
         created_model = result.scalar_one()
-        
+
         return ProductMapper.to_domain(
             created_model,
         )
@@ -238,7 +238,6 @@ class SqlAlchemyProductRepository(ProductRepository):
             total=total,
             page=page,
             size=size,
-            has_next=offset + size < total,
         )
 
     async def _get_model(

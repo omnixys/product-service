@@ -1,15 +1,12 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import ClassVar
 from uuid import UUID
 
 from src.domain.events.domain_event import DomainEvent
 
 
-@dataclass(slots=True, kw_only=True)
+@dataclass(frozen=True, slots=True, kw_only=True)
 class ProductCreatedEvent(DomainEvent):
+    event_type: str = "product.created"
     product_id: UUID
-    organization_id: UUID
-
-    event_type: ClassVar[str] = "product.created"

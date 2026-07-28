@@ -1,15 +1,3 @@
-from __future__ import annotations
+from database import Page
 
-from dataclasses import dataclass
-
-
-@dataclass(
-    slots=True,
-    frozen=True,
-)
-class Page[T]:
-    items: list[T]
-    total: int
-    page: int
-    size: int
-    has_next: bool
+__all__ = ["Page"]

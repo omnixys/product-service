@@ -3,10 +3,10 @@ from __future__ import annotations
 from logging.config import fileConfig
 
 from alembic import context
+from database import Base
 from sqlalchemy import engine_from_config, pool
 
-from src.config.settings import get_settings
-from src.infrastructure.database.base import Base
+from src.config import get_settings
 from src.infrastructure.database.models import *  # noqa: F403
 
 
@@ -17,22 +17,18 @@ if config.config_file_name is not None:
 
 settings = get_settings()
 
-database_url = settings.database_url.replace(
+database_url = settings.database.url.replace(
     "postgresql+asyncpg://",
     "postgresql+psycopg://",
 )
 
-config.set_main_option(
-    "sqlalchemy.url",
-    database_url,
-)
+config.set_main_option("sqlalchemy.url", database_url)
 
 target_metadata = Base.metadata
 
 
 def run_migrations_offline() -> None:
     url = config.get_main_option("sqlalchemy.url")
-
     context.configure(
         url=url,
         target_metadata=target_metadata,
@@ -40,23 +36,17 @@ def run_migrations_offline() -> None:
         compare_server_default=True,
         literal_binds=True,
     )
-
     with context.begin_transaction():
         context.run_migrations()
 
 
 def run_migrations_online() -> None:
-    configuration = config.get_section(
-        config.config_ini_section,
-        {},
-    )
-
+    configuration = config.get_section(config.config_ini_section, {})
     connectable = engine_from_config(
         configuration,
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
     )
-
     with connectable.connect() as connection:
         context.configure(
             connection=connection,
@@ -64,7 +54,6 @@ def run_migrations_online() -> None:
             compare_type=True,
             compare_server_default=True,
         )
-
         with context.begin_transaction():
             context.run_migrations()
 

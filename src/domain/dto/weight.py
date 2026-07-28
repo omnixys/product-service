@@ -14,5 +14,5 @@ class Weight:
     def __post_init__(self) -> None:
         if self.kilograms <= 0:
             raise ValueError(
-                "Weight must be positive."
+                "Weight must be positive.",
             )

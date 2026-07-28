@@ -14,5 +14,5 @@ class Slug:
     def __post_init__(self) -> None:
         if not self.value.strip():
             raise ValueError(
-                "Slug must not be empty."
+                "Slug must not be empty.",
             )

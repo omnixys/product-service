@@ -3,9 +3,8 @@ from __future__ import annotations
 from uuid import UUID
 
 import sqlalchemy.dialects.postgresql as pg
+from database import generate_uuid7
 from sqlalchemy.orm import Mapped, mapped_column
-
-from src.infrastructure.database.types import generate_uuid7
 
 
 class IdMixin:

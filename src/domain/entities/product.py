@@ -121,7 +121,8 @@ class Product:
             ProductCreatedEvent(
                 product_id=product.id,
                 organization_id=organization_id,
-            )
+                aggregate_id=product.id,
+            ),
         )
 
         return product
@@ -182,7 +183,8 @@ class Product:
             ProductUpdatedEvent(
                 product_id=self.id,
                 organization_id=self.organization_id,
-            )
+                aggregate_id=self.id,
+            ),
         )
 
     def mark_deleted(
@@ -192,7 +194,8 @@ class Product:
             ProductDeletedEvent(
                 product_id=self.id,
                 organization_id=self.organization_id,
-            )
+                aggregate_id=self.id,
+            ),
         )
 
     def pull_events(

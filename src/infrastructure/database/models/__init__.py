@@ -1,15 +1,10 @@
-from src.infrastructure.database.models.product_attribute_model import (
-    ProductAttributeModel,
-)
-from src.infrastructure.database.models.product_model import (
-    ProductModel,
-)
-from src.infrastructure.outbox.models.outbox_message_model import (
-    OutboxMessageModel,
-)
+from omnixys_outbox import OutboxMessageModel
+
+from src.infrastructure.database.models.product_attribute_model import ProductAttributeModel
+from src.infrastructure.database.models.product_model import ProductModel
 
 __all__ = [
-    "ProductModel",
-    "ProductAttributeModel",
     "OutboxMessageModel",
+    "ProductAttributeModel",
+    "ProductModel",
 ]
